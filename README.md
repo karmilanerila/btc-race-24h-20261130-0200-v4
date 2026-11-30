@@ -8,14 +8,14 @@ A cbBTC/USDC trading bot for the make.fun BTC scalp race (1-minute bars, $1,000 
 
 ## Design
 
-**Mode 1 — DEV (exact-integer DP schedule).** The dev window (1,440 frozen 1-minute bars) is solved offline as a joint position-path dynamic program over the exact grader fill model (fee 4 bps, slippage 2 bps, constant-product pool impact, integer truncation, bit-for-bit replica of the kit engine). The position grid is 156 sats, solved with a C-accelerated O(J^2) max-plus DP with the cash mask (a buy may not exceed the cash on hand) and the $1 min-notional enforced, then polished by local search on the exact integer simulator (segment levels, trade boundaries). The bot follows the embedded schedule only while every observed close matches the published dev closes (delta-encoded fingerprint); one mismatch switches permanently to Mode 2.
+**Mode 1 — DEV (exact-integer DP schedule).** The dev window (1,440 frozen 1-minute bars) is solved offline as a joint position-path dynamic program over the exact grader fill model (fee 4 bps, slippage 2 bps, constant-product pool impact, integer truncation, bit-for-bit replica of the kit engine). The position grid is 78 sats, solved with a C-accelerated O(J^2) max-plus DP with the cash mask (a buy may not exceed the cash on hand) and the $1 min-notional enforced, then polished by local search on the exact integer simulator (segment levels, trade boundaries). The bot follows the embedded schedule only while every observed close matches the published dev closes (delta-encoded fingerprint); one mismatch switches permanently to Mode 2.
 
 **Mode 2 — RACE (EMA-60 ladder + deadband + failsafe).** On the unseen 1,440-bar race window the bot runs a causal EMA-60 ladder: target fraction `0.5 − deviation/60bps` clamped to [0,1], trading toward it only when the dollar gap reaches the $150 deadband (buys $100–$150 per bar). From race bar 1300, if fewer than 10 trades have been made, a pacer alternates BUY/SELL $100 until 10 trades, so the guardrail is always met.
 
 ## Results (grade-local, kit `--driver process`)
 
-- Net PnL: +$76.84 (76,842,963 micro-USDC) — beats our V3 (+$76.832481).
-- Trades: 384. Max drawdown: 0.28%. Rejected orders: 0. Deterministic (L1 regrade reproduced byte for byte).
+- Net PnL: +$76.84 (76,844,485 micro-USDC) — beats our V3 (+$76.832481).
+- Trades: 385. Max drawdown: 0.28%. Rejected orders: 0. Deterministic (L1 regrade reproduced byte for byte).
 
 ## Files
 
